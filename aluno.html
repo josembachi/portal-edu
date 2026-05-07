@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>Materiais | Portal Edu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-logo">📚 Portal<span>Edu</span></div>
+      <nav class="sidebar-nav">
+        <a href="index.html">🏠 <span>Início</span></a>
+        <a href="login.html">👨‍🏫 <span>Professor</span></a>
+        <a href="aluno.html" class="ativo">📖 <span>Materiais</span></a>
+      </nav>
+    </aside>
+
+    <main class="conteudo">
+      <header class="topo">
+        <h1>Materiais Disponíveis</h1>
+      </header>
+
+      <section class="caixa">
+        <div class="caixa-titulo">
+          <h2>Buscar Material</h2>
+        </div>
+        <div class="grid-form">
+          <div class="campo">
+            <input type="text" id="buscaProfessor" placeholder="Pesquisar por professor...">
+          </div>
+          <div class="campo">
+            <input type="text" id="buscaDisciplina" placeholder="Pesquisar por disciplina...">
+          </div>
+        </div>
+      </section>
+
+      <section class="caixa">
+        <div class="tabela-wrapper">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Disciplina</th>
+                <th>Professor</th>
+                <th>Data</th>
+                <th>Download</th>
+              </tr>
+            </thead>
+            <tbody id="listaAluno"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const listaAluno = document.getElementById('listaAluno');
+    const buscaProf = document.getElementById('buscaProfessor');
+    const buscaDisc = document.getElementById('buscaDisciplina');
+    let documentos = JSON.parse(localStorage.getItem('documentos')) || [];
+
+    function mostrarMateriais() {
+      const termoProf = buscaProf.value.toLowerCase();
+      const termoDisc = buscaDisc.value.toLowerCase();
+
+      const filtrados = documentos.filter(doc =>
+        doc.professor.toLowerCase().includes(termoProf) &&
+        doc.disciplina.toLowerCase().includes(termoDisc)
+      );
+
+      listaAluno.innerHTML = '';
+
+      if (filtrados.length === 0) {
+        listaAluno.innerHTML = '<tr><td colspan="5">Nenhum material encontrado</td></tr>';
+        return;
+      }
+
+      filtrados.forEach(doc => {
+        listaAluno.innerHTML += `
+          <tr>
+            <td>
+              <strong>${doc.titulo}</strong><br>
+              <small>${doc.descricao || ''}</small>
+            </td>
+            <td>${doc.disciplina}</td>
+            <td>Enviado pelo professor <strong>${doc.professor}</strong></td>
+            <td>${doc.data}</td>
+            <td><a href="${doc.dados}" download="${doc.nomeArquivo}" class="btn-baixar">Baixar</a></td>
+          </tr>
+        `;
+      });
+    }
+
+    buscaProf.addEventListener('input', mostrarMateriais);
+    buscaDisc.addEventListener('input', mostrarMateriais);
+    mostrarMateriais();
+  </script>
+</body>
+</html> 
